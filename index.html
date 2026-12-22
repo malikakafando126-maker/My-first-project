@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#110e11">
+<title>BLACK DIAMOND 2027</title>
+<style>
+:root {
+ --bg:#100e11; --panel:#1b171c; --wine:#682638;
+ --gold:#c9a36a; --text:#f5edf0; --muted:#a99da5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif}
+header{padding:24px 20px;background:#191318;
+ border-bottom:1px solid #39232d}
+.logo{color:var(--gold);font-size:22px;font-weight:bold;
+ letter-spacing:3px}
+header p{color:var(--muted);font-size:11px;letter-spacing:2px}
+nav{display:flex;overflow-x:auto;gap:8px;padding:12px;
+ background:#171318;position:sticky;top:0;z-index:2}
+nav button{background:#292128;color:white;border:0;
+ padding:11px 14px;border-radius:8px;white-space:nowrap}
+nav button.active{background:var(--wine)}
+main{max-width:900px;margin:auto;padding:20px}
+h1{font-size:27px;margin-bottom:8px}
+h2{color:var(--gold);font-size:19px}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid #382630;
+ border-radius:13px;padding:17px;margin-bottom:13px}
+.big{font-size:25px;color:var(--gold);font-weight:bold}
+input,textarea,select{width:100%;padding:12px;
+ background:#282128;color:white;border:1px solid #49323c;
+ border-radius:8px;margin:7px 0 12px}
+textarea{min-height:90px}
+button{cursor:pointer}
+.action{background:var(--wine);color:white;border:0;
+ padding:11px 15px;border-radius:8px}
+.delete{background:#3a2029;color:#efb5c0;border:0;
+ padding:7px;border-radius:6px}
+.item{padding:12px 0;border-bottom:1px solid #392a32;
+ display:flex;justify-content:space-between;gap:10px;
+ align-items:center}
+.item span{overflow-wrap:anywhere}
+.progress{height:8px;background:#332a30;border-radius:8px;
+ overflow:hidden;margin:12px 0}
+.bar{height:100%;background:var(--gold);width:0}
+.section{display:none}
+.section.show{display:block}
+footer{text-align:center;color:var(--muted);
+ padding:30px;font-size:11px}
+@media(min-width:650px){
+ .grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">BLACK DIAMOND</div>
+ <p>2027 · PERSONAL LIFE MANAGEMENT</p>
+</header>
+
+<nav id="nav"></nav>
+<main>
+
+<section id="dashboard" class="section show">
+ <p class="muted">YOUR LIFE. YOUR RULES.</p>
+ <h1>Welcome to 2027.</h1>
+ <p class="muted">Build the life you envision.</p>
+ <div class="grid">
+  <div class="card"><div class="muted">GOALS</div>
+   <div class="big" id="goalCount">0</div></div>
+  <div class="card"><div class="muted">TASKS</div>
+   <div class="big" id="taskCount">0</div></div>
+  <div class="card"><div class="muted">HABITS DONE</div>
+   <div class="big" id="habitCount">0</div></div>
+ </div>
+ <div class="card">
+  <h2>Today's priorities</h2>
+  <div id="todayTasks"></div>
+ </div>
+ <div class="card">
+  <h2>My progress</h2>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <span class="muted" id="progressText">0% completed</span>
+ </div>
+</section>
+
+<section id="vision" class="section">
+ <h1>My Vision Board</h1>
+ <p class="muted">Imagine it. Plan it. Build it.</p>
+ <div class="card">
+  <h2>My dreams and inspirations</h2>
+  <textarea id="visionInput" placeholder="Describe your 2027 vision..."></textarea>
+  <button class="action" onclick="saveVision()">Save vision</button>
+ </div>
+ <div class="card">
+  <h2>My vision</h2>
+  <p id="visionText" class="muted"></p>
+ </div>
+</section>
+
+<section id="goals" class="section">
+ <h1>My Goals</h1>
+ <div class="card">
+  <input id="goalInput" placeholder="Write an objective">
+  <select id="goalCategory">
+   <option>Studies</option><option>Finance</option>
+   <option>Fitness</option><option>Languages</option>
+   <option>Business</option><option>Personal</option>
+  </select>
+  <button class="action" onclick="addGoal()">Add goal</button>
+ </div>
+ <div class="card" id="goalsList"></div>
+</section>
+
+<section id="habits" class="section">
+ <h1>Habit Tracker</h1>
+ <p class="muted">Track your daily consistency.</p>
+ <div class="card">
+  <input id="habitInput" placeholder="New daily habit">
+  <button class="action" onclick="addHabit()">Add habit</button>
+ </div>
+ <div class="card" id="habitsList"></div>
+</section>
+
+<section id="planner" class="section">
+ <h1>Daily Planner</h1>
+ <div class="card">
+  <input id="taskInput" placeholder="What do you need to do?">
+  <input id="taskDate" type="date">
+  <input id="taskTime" type="time">
+  <button class="action" onclick="addTask()">Add task</button>
+ </div>
+ <div class="card" id="tasksList"></div>
+</section>
+
+<section id="academics" class="section">
+ <h1>Academics</h1>
+ <p class="muted">My medical studies and revisions.</p>
+ <div class="card">
+  <input id="subjectInput" placeholder="Subject or chapter">
+  <input id="studyMinutes" type="number" placeholder="Study time (minutes)">
+  <button class="action" onclick="addStudy()">Save session</button>
+ </div>
+ <div class="card" id="studyList"></div>
+</section>
+
+<section id="finance" class="section">
+ <h1>My Finance</h1>
+ <div class="card">
+  <h2>Record a transaction</h2>
+  <input id="moneyLabel" placeholder="Description">
+  <input id="moneyAmount" type="number" placeholder="Amount in FCFA">
+  <select id="moneyType">
+   <option value="income">Income</option>
+   <option value="expense">Expense</option>
+  </select>
+  <button class="action" onclick="addMoney()">Save transaction</button>
+ </div>
+ <div class="grid">
+  <div class="card">Income<div class="big" id="income">0</div></div>
+  <div class="card">Expenses<div class="big" id="expense">0</div></div>
+  <div class="card">Balance<div class="big" id="balance">0</div></div>
+ </div>
+ <div class="card" id="moneyList"></div>
+</section>
+
+<section id="fitness" class="section">
+ <h1>My Fitness</h1>
+ <div class="card">
+  <input id="fitnessInput" placeholder="Activity">
+  <input id="fitnessDuration" type="number" placeholder="Duration in minutes">
+  <button class="action" onclick="addFitness()">Save activity</button>
+ </div>
+ <div class="card" id="fitnessList"></div>
+</section>
+
+<section id="languages" class="section">
+ <h1>Languages</h1>
+ <div class="card">
+  <input id="languageInput" placeholder="Language">
+  <input id="languageMinutes" type="number" placeholder="Study minutes">
+  <button class="action" onclick="addLanguage()">Save session</button>
+ </div>
+ <div class="card" id="languageList"></div>
+</section>
+
+<section id="business" class="section">
+ <h1>My Business</h1>
+ <div class="card">
+  <input id="businessInput" placeholder="Project or business idea">
+  <textarea id="businessNote" placeholder="Next steps..."></textarea>
+  <button class="action" onclick="addBusiness()">Save project</button>
+ </div>
+ <div class="card" id="businessList"></div>
+</section>
+
+<section id="journal" class="section">
+ <h1>My Journal</h1>
+ <div class="card">
+  <input id="journalTitle" placeholder="Today's title">
+  <textarea id="journalInput" placeholder="Write your thoughts..."></textarea>
+  <button class="action" onclick="addJournal()">Save entry</button>
+ </div>
+ <div class="card" id="journalList"></div>
+</section>
+
+<section id="statistics" class="section">
+ <h1>My Statistics</h1>
+ <div class="card" id="statisticsContent"></div>
+</section>
+
+</main>
+<footer>BLACK DIAMOND · 2027 · OWN YOUR JOURNEY</footer>
+
+<script>
+const names = {
+ dashboard:"Dashboard",vision:"My Vision",goals:"Goals",
+ habits:"Habits",planner:"Planner",academics:"Academics",
+ finance:"Finance",fitness:"Fitness",languages:"Languages",
+ business:"Business",journal:"Journal",statistics:"Statistics"
+};
+const data = JSON.parse(localStorage.getItem("diamond2027") || "{}");
+["goals","habits","tasks","studies","money","fitness",
+ "languages","business","journal"].forEach(k=>data[k]??=[]);
+
+const save=()=>localStorage.setItem("diamond2027",JSON.stringify(data));
+const el=id=>document.getElementById(id);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const empty="Nothing here yet.";
+
+function nav(){
+ el("nav").innerHTML=Object.entries(names).map(([id,n],i)=>
+ `<button class="${i===0?"active":""}" data-page="${id}">${n}</button>`
+ ).join("");
+ el("nav").querySelectorAll("button").forEach(b=>{
+ b.onclick=()=>show(b.dataset.page,b);
+ });
+}
+function show(id,b){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("show"));
+ el(id).classList.add("show");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ b?.classList.add("active");
+ refresh();
+}
+function list(id,items,render){
+ el(id).innerHTML=items.length?items.map(render).join(""):empty;
+}
+function remove(key,i){data[key].splice(i,1);save();refresh();}
+function add(key,obj){data[key].push(obj);save();refresh();}
+
+function addGoal(){
+ let v=el("goalInput").value.trim();if(!v)return;
+ add("goals",{name:v,category:el("goalCategory").value,done:false});
+ el("goalInput").value="";
+}
+function addHabit(){
+ let v=el("habitInput").value.trim();if(!v)return;
+ add("habits",{name:v,days:[]});el("habitInput").value="";
+}
+function addTask(){
+ let v=el("taskInput").value.trim();if(!v)return;
+ add("tasks",{name:v,date:el("taskDate").value,
+ time:el("taskTime").value,done:false});
+ el("taskInput").value="";
+}
+function addStudy(){
+ let v=el("subjectInput").value.trim();if(!v)return;
+ add("studies",{name:v,minutes:+el("studyMinutes").value||0});
+ el("subjectInput").value="";
+}
+function addMoney(){
+ let v=el("moneyLabel").value.trim(),a=+el("moneyAmount").value;
+ if(!v||a<=0)return;
+ add("money",{name:v,amount:a,type:el("moneyType").value});
+ el("moneyLabel").value="";el("moneyAmount").value="";
+}
+function addFitness(){
+ let v=el("fitnessInput").value.trim();if(!v)return;
+ add("fitness",{name:v,minutes:+el("fitnessDuration").value||0});
+ el("fitnessInput").value="";
+}
+function addLanguage(){
+ let v=el("languageInput").value.trim();if(!v)return;
+ add("languages",{name:v,minutes:+el("languageMinutes").value||0});
+ el("languageInput").value="";
+}
+function addBusiness(){
+ let v=el("businessInput").value.trim();if(!v)return;
+ add("business",{name:v,note:el("businessNote").value});
+ el("businessInput").value="";el("businessNote").value="";
+}
+function addJournal(){
+ let v=el("journalTitle").value.trim(),n=el("journalInput").value.trim();
+ if(!v||!n)return;
+ add("journal",{name:v,note:n,date:new Date().toLocaleDateString()});
+ el("journalTitle").value="";el("journalInput").value="";
+}
+function saveVision(){
+ data.vision=el("visionInput").value;save();refresh();
+}
+function toggleGoal(i){data.goals[i].done=!data.goals[i].done;save();refresh()}
+function toggleTask(i){data.tasks[i].done=!data.tasks[i].done;save();refresh()}
+function toggleHabit(i){
+ let d=new Date().toISOString().slice(0,10);
+ let days=data.habits[i].days;
+ days.includes(d)?data.habits[i].days=days.filter(x=>x!==d):days.push(d);
+ save();refresh();
+}
+function refresh(){
+ el("goalCount").textContent=data.goals.length;
+ el("taskCount").textContent=data.tasks.filter(x=>!x.done).length;
+ let today=new Date().toISOString().slice(0,10);
+ el("habitCount").textContent=data.habits.filter(x=>x.days.includes(today)).length;
+ let done=data.goals.filter(x=>x.done).length;
+ let pct=data.goals.length?Math.round(done/data.goals.length*100):0;
+ el("progressBar").style.width=pct+"%";
+ el("progressText").textContent=pct+"% of goals completed";
+ list("goalsList",data.goals,(x,i)=>`<div class="item">
+ <span><input style="width:auto" type="checkbox" ${x.done?"checked":""} onchange="toggleGoal(${i})">
+ ${safe(x.name)} <small class="muted">${safe(x.category)}</small></span>
+ <button class="delete" onclick="remove('goals',${i})">Delete</button></div>`);
+ list("habitsList",data.habits,(x,i)=>`<div class="item">
+ <span>${safe(x.name)} · ${x.days.length} days</span>
+ <input style="width:auto" type="checkbox" ${x.days.includes(today)?"checked":""} onchange="toggleHabit(${i})">
+ <button class="delete" onclick="remove('habits',${i})">Delete</button></div>`);
+ list("tasksList",data.tasks,(x,i)=>`<div class="item">
+ <span><input style="width:auto" type="checkbox" ${x.done?"checked":""} onchange="toggleTask(${i})">
+ ${safe(x.name)} <small class="muted">${safe(x.date)} ${safe(x.time)}</small></span>
+ <button class="delete" onclick="remove('tasks',${i})">Delete</button></div>`);
+ list("todayTasks",data.tasks.filter(x=>!x.done).slice(0,5),(x)=>`<div class="item">${safe(x.name)}</div>`);
+ list("studyList",data.studies,(x,i)=>`<div class="item">${safe(x.name)} · ${x.minutes} min <button class="delete" onclick="remove('studies',${i})">Delete</button></div>`);
+ list("moneyList",data.money,(x,i)=>`<div class="item">${safe(x.name)} · ${x.amount.toLocaleString()} FCFA · ${x.type} <button class="delete" onclick="remove('money',${i})">Delete</button></div>`);
+ let inc=data.money.filter(x=>x.type==="income").reduce((s,x)=>s+x.amount,0);
+ let exp=data.money.filter(x=>x.type==="expense").reduce((s,x)=>s+x.amount,0);
+ el("income").textContent=inc.toLocaleString()+" F";
+ el("expense").textContent=exp.toLocaleString()+" F";
+ el("balance").textContent=(inc-exp).toLocaleString()+" F";
+ list("fitnessList",data.fitness,(x,i)=>`<div class="item">${safe(x.name)} · ${x.minutes} min <button class="delete" onclick="remove('fitness',${i})">Delete</button></div>`);
+ list("languageList",data.languages,(x,i)=>`<div class="item">${safe(x.name)} · ${x.minutes} min <button class="delete" onclick="remove('languages',${i})">Delete</button></div>`);
+ list("businessList",data.business,(x,i)=>`<div class="item">${safe(x.name)}: ${safe(x.note)} <button class="delete" onclick="remove('business',${i})">Delete</button></div>`);
+ list("journalList",data.journal,(x,i)=>`<div class="item">${safe(x.name)} · ${safe(x.date)}: ${safe(x.note)} <button class="delete" onclick="remove('journal',${i})">Delete</button></div>`);
+ el("visionText").textContent=data.vision||"Your vision will appear here.";
+ el("statisticsContent").innerHTML=`
+ <p>Goals: ${data.goals.length}</p>
+ <p>Goals completed: ${done}</p>
+ <p>Habits: ${data.habits.length}</p>
+ <p>Tasks completed: ${data.tasks.filter(x=>x.done).length}</p>
+ <p>Study time: ${data.studies.reduce((s,x)=>s+x.minutes,0)} minutes</p>
+ <p>Fitness time: ${data.fitness.reduce((s,x)=>s+x.minutes,0)} minutes</p>
+ <p>Language time: ${data.languages.reduce((s,x)=>s+x.minutes,0)} minutes</p>`;
+}
+nav();
+el("visionInput").value=data.vision||"";
+refresh();
+</script>
+</body>
+</html>
